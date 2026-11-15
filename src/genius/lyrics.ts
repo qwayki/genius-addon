@@ -67,6 +67,34 @@ function setEmpty(block: HTMLElement): void {
     block.appendChild(body)
 }
 
+const NOTE_ICON = '<svg viewBox="0 0 25 25" aria-hidden="true"><path d="M20.77 2l-14 2.37v13.36a3.29 3.29 0 0 0-1.49-.37 3.32 3.32 0 1 0 3.32 3.32V10.62l10.33-1.69v6.95a3.29 3.29 0 0 0-1.47-.36 3.32 3.32 0 1 0 3.32 3.32L20.77 2zM8.65 8.75V5.92l10.28-1.74v2.88L8.65 8.75z"/></svg>'
+
+// у инструментала вместо текста отдельный экран; меню с троеточием — как у обычного текста, но только со ссылкой на Genius
+function setInstrumental(block: HTMLElement, url: string): void {
+    block.querySelector('.genius-skeleton-badge')?.remove()
+    block.querySelector('.genius-info-block__body')?.remove()
+
+    const body = document.createElement('div')
+    body.className = 'genius-info-block__body'
+    // без переносов/отступов в разметке: блок стоит внутри страницы ЯМ, где может быть white-space: pre*,
+    // и тогда каждый перенос в шаблоне превращается в пустую строку
+    body.innerHTML =
+        '<div class="genius-info-block__notice genius-instrumental">' +
+            `<span class="genius-info-block__notice-icon genius-instrumental__icon">${NOTE_ICON}</span>` +
+            '<div>' +
+                '<div class="genius-info-block__notice-title">Инструментальный трек</div>' +
+                '<div class="genius-info-block__notice-text">В этой композиции нет слов</div>' +
+            '</div>' +
+        '</div>'
+    block.appendChild(body)
+    attachLyricsContextMenu(block, url)
+}
+
+function showNoLyrics(block: HTMLElement, url: string): void {
+    if (getLastError() === 'instrumental') setInstrumental(block, url)
+    else setEmpty(block)
+}
+
 // вставляем после альбома — фиксированная позиция, не зависим от ЯМ блока
 function insertAfterAlbum(block: HTMLElement, trackPage: HTMLElement): void {
     const album = trackPage.querySelector(ALBUM_SELECTOR)
@@ -160,7 +188,7 @@ export async function handleLyrics(
             const text = await fetchLyrics(url)
             if (cancelled) return
             if (text) setContent(block, text, url)
-            else setEmpty(block)
+            else showNoLyrics(block, url)
         })
         currentCancel = () => { cancelled = true; cancelWait() }
         return
@@ -192,6 +220,9 @@ export async function handleLyrics(
 
     if (text) {
         setContent(block, text, url)
+    } else if (getLastError() === 'instrumental') {
+        // инструментал — это не «не нашли», оставляем наш блок вместо ЯМ
+        setInstrumental(block, url)
     } else {
         // не нашли — убираем наш блок, показываем ЯМ
         log('[lyrics] genius: текст не найден, показываем ЯМ')

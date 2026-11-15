@@ -133,6 +133,26 @@
     padding: 0;
 }
 
+/* ─── Экран инструментала (разметка как у notice «Нужен токен») ─── */
+.genius-instrumental {
+    white-space: normal;
+    animation: genius-instrumental-in 0.3s ease both;
+}
+.genius-instrumental__icon {
+    display: grid;
+    place-items: center;
+    color: rgba(var(--g-base), 0.5);
+}
+.genius-instrumental__icon svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+@keyframes genius-instrumental-in {
+    from { opacity: 0; transform: translateY(3px); }
+    to   { opacity: 1; transform: none; }
+}
+
 .genius-info-block__text a {
     color: rgba(var(--g-base), 0.55);
     text-decoration: underline;

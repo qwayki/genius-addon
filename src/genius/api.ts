@@ -8,7 +8,7 @@ import { log } from '../logger'
 
 // ─── Типы ошибок ──────────────────────────────────────────────────────────
 
-export type FetchError = 'network' | 'unauthorized' | 'rate_limit' | 'server_error' | 'not_found' | 'blocked'
+export type FetchError = 'network' | 'unauthorized' | 'rate_limit' | 'server_error' | 'not_found' | 'blocked' | 'instrumental'
 let lastError: FetchError | null = null
 
 export function getLastError(): FetchError | null {
@@ -29,6 +29,8 @@ export function getErrorMessage(error: FetchError): string {
             return 'Ничего не найдено'
         case 'blocked':
             return 'Genius временно блокирует запросы текста. Попробуйте позже'
+        case 'instrumental':
+            return 'Инструментальный трек'
     }
 }
 
@@ -204,6 +206,8 @@ function normalizeLyricsWhitespace(html: string): string {
 const BLOCK_COOLDOWN = 5 * 60 * 1000
 let blockedUntil = 0
 const lyricsCache = new Map<string, string>()
+// URL инструменталов: у Genius вместо текста плейсхолдер «This song is an instrumental» (на всех языках одинаковый)
+const instrumentalUrls = new Set<string>()
 
 const LYRICS_HEADERS = {
     'accept': 'text/html,application/xhtml+xml',
@@ -216,6 +220,11 @@ const LYRICS_HEADERS = {
 export async function fetchLyrics(url: string): Promise<string | null> {
     const cached = lyricsCache.get(url)
     if (cached) return cached
+
+    if (instrumentalUrls.has(url)) {
+        lastError = 'instrumental'
+        return null
+    }
 
     if (Date.now() < blockedUntil) {
         log('Lyrics: cooldown, пропускаем запрос')
@@ -245,17 +254,23 @@ export async function fetchLyrics(url: string): Promise<string | null> {
             return null
         }
         const doc = new DOMParser().parseFromString(html, 'text/html')
-        const containers = doc.querySelectorAll('[data-lyrics-container="true"]')
-        if (!containers.length) { lastError = 'not_found'; return null }
-
         const parts: string[] = []
-        containers.forEach(el => {
+        doc.querySelectorAll('[data-lyrics-container="true"]').forEach(el => {
             const chunk = normalizeLyricsWhitespace(nodeToLyricsHtml(el))
             if (chunk) parts.push(chunk)
         })
 
         const result = parts.join('\n\n').trim()
-        if (!result) return null
+        if (!result) {
+            const placeholder = doc.querySelector('[class*="LyricsPlaceholder__Message"]')?.textContent ?? ''
+            if (/instrumental/i.test(placeholder)) {
+                instrumentalUrls.add(url)
+                lastError = 'instrumental'
+            } else {
+                lastError = 'not_found'
+            }
+            return null
+        }
         lastError = null
         lyricsCache.set(url, result)
         return result

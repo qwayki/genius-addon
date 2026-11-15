@@ -392,7 +392,8 @@ function ymIcon(id: string): string {
     return `<svg class="genius-menu__item-icon" aria-hidden="true"><use href="/icons/sprite.svg#${id}"/></svg>`
 }
 
-export function attachLyricsContextMenu(block: HTMLElement, url: string, html: string): void {
+// html не передан (инструментал) — в меню остаётся только «Открыть в Genius»
+export function attachLyricsContextMenu(block: HTMLElement, url: string, html?: string): void {
     block.querySelector('.genius-info-block__menu-btn')?.remove()
     block.querySelector('.genius-info-block__badge')?.remove()
 
@@ -467,13 +468,13 @@ export function attachLyricsContextMenu(block: HTMLElement, url: string, html: s
         itemCopy.appendChild(copyContent)
         itemCopy.addEventListener('click', () => {
             const tmp = document.createElement('div')
-            tmp.innerHTML = html
+            tmp.innerHTML = html ?? ''
             navigator.clipboard.writeText(tmp.innerText).catch(() => {})
             closeMenu()
         })
 
         menu.appendChild(itemGenius)
-        menu.appendChild(itemCopy)
+        if (html !== undefined) menu.appendChild(itemCopy)
 
         document.body.appendChild(menu)
 
