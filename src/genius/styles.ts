@@ -282,6 +282,28 @@ export function injectStyles(): void {
     color: rgba(var(--g-base), 0.28);
     font-style: italic;
 }
+
+.genius-info-block__notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+}
+
+.genius-info-block__notice-icon {
+    font-size: 20px;
+}
+
+.genius-info-block__notice-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(var(--g-base), 0.8);
+}
+
+.genius-info-block__notice-text {
+    font-size: 12px;
+    color: rgba(var(--g-base), 0.5);
+}
 }
 `
     document.head.appendChild(style)

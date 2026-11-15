@@ -332,11 +332,11 @@ export function renderNoToken(anchor: HTMLElement, id: string, title: string, co
         body.style.overflow = 'hidden'
     }
     body.innerHTML = `
-        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;">
-            <span style="font-size:20px;">🔑</span>
+        <div class="genius-info-block__notice">
+            <span class="genius-info-block__notice-icon">🔑</span>
             <div>
-                <div style="font-size:14px;font-weight:500;color:#ccc;">Био недоступно</div>
-                <div style="font-size:12px;color:#888;">Укажите токен Genius в настройках аддона</div>
+                <div class="genius-info-block__notice-title">Нужен токен Genius</div>
+                <div class="genius-info-block__notice-text">Укажите его в настройках аддона</div>
             </div>
         </div>
     `
