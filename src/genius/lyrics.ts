@@ -2,7 +2,6 @@
 import { log } from '../logger'
 import { fetchLyrics, getLastError, getErrorMessage } from './api'
 import { createInfoBlock, buildSkeletonBadge, buildSkeletonLines, removeBlock, attachLyricsContextMenu } from './ui'
-import { injectContextMenuStyles } from './styles'
 
 const BLOCK_ID = 'genius-info-lyrics'
 const SHIMMER_SELECTOR = '[class*="TrackModalLyricsShimmer_root"]'
@@ -37,7 +36,6 @@ function setLoading(block: HTMLElement): void {
 
 // html — уже безопасная строка из fetchLyrics (экранированный текст + <b>/<i>)
 function setContent(block: HTMLElement, html: string, url: string): void {
-    injectContextMenuStyles()
     block.querySelector('.genius-skeleton-badge')?.remove()
     block.querySelector('.genius-info-block__body')?.remove()
 

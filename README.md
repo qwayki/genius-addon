@@ -76,7 +76,7 @@ src/
   genius/
     api.ts         клиент Genius API (fetch) + кеш в localStorage
     ui.ts          рендер блоков/скелетонов в DOM
-    styles.ts      инжект CSS в страницу
+    styles.css     стили блоков, меню и текста (подключаются при сборке)
     lyrics.ts      логика источника текста песни (ЯМ / Genius / fallback)
 addon/
   README.md        описание аддона для стора PulseSync (не для разработки)

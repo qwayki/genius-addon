@@ -1,18 +1,8 @@
-// src/genius/styles.ts
-
-const STYLE_ID = 'genius-info-styles'
-
-export function injectStyles(): void {
-    if (document.getElementById(STYLE_ID)) return
-
-    const style = document.createElement('style')
-    style.id = STYLE_ID
-    style.textContent = `
-/*
- * Переключение по классам темы ЯМ (.ym-dark-theme / .ym-light-theme)
- * --g-base: rgb-канал (без alpha) базового цвета темы
- */
+/* Стили Genius Info. Всё лежит в одном слое: глобальные стили ЯМ (не в слое) его перебивают,
+ * поэтому в нескольких местах стоит !important. --g-base — rgb-канал базового цвета темы. */
 @layer genius-info-base {
+
+/* ─── Блоки, шапка, текст, скелетоны, плашка токена ─── */
 :root, .ym-dark-theme {
     --g-base: 255,255,255;
 }
@@ -107,7 +97,7 @@ export function injectStyles(): void {
 }
 
 .genius-info-block__text blockquote::before {
-    content: "\\201C";
+    content: "\201C";
     position: absolute;
     left: 2px;
     top: -3.6px;
@@ -304,21 +294,8 @@ export function injectStyles(): void {
     font-size: 12px;
     color: rgba(var(--g-base), 0.5);
 }
-}
-`
-    document.head.appendChild(style)
-}
 
-// Контекстное меню для блока "Текст" — структура как у ЯМ
-// для совместимости со стилями других аддонов
-export function injectContextMenuStyles(): void {
-    const MENU_STYLE_ID = 'genius-info-context-menu-styles'
-    if (document.getElementById(MENU_STYLE_ID)) return
-    const style = document.createElement('style')
-    style.id = MENU_STYLE_ID
-    style.textContent = `
-/* Wrapper внутри [role="menu"] */
-@layer genius-info-base {
+/* ─── Контекстное меню блока «Текст» (структура как у ЯМ, для совместимости со стилями других аддонов) ─── */
 .genius-menu__wrapper {
     backdrop-filter: blur(0.875rem);
     background-color: var(--ym-background-color-primary-enabled-menu, rgba(0,0,0,0.7));
@@ -395,20 +372,8 @@ export function injectContextMenuStyles(): void {
 .genius-info-block__menu-btn:hover {
     color: rgba(var(--g-base), 0.65);
 }
-}
-`
-    document.head.appendChild(style)
-}
 
-
-// append after existing styles
-export function injectLyricsStyles(): void {
-    const LYRICS_STYLE_ID = 'genius-info-lyrics-styles'
-    if (document.getElementById(LYRICS_STYLE_ID)) return
-    const style = document.createElement('style')
-    style.id = LYRICS_STYLE_ID
-    style.textContent = `
-@layer genius-info-base {
+/* ─── Блок «Текст» ─── */
 .genius-info-lyrics {
     margin: 12px 24px 12px 24px;
 }
@@ -426,7 +391,5 @@ export function injectLyricsStyles(): void {
     white-space: pre-wrap;
     word-break: break-word;
 }
-}
-`
-    document.head.appendChild(style)
+
 }

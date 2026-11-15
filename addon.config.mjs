@@ -16,6 +16,8 @@ const addonConfig = {
         'https://images.genius.com',
         'https://filepicker-images.genius.com',
     ],
+    // стили трогают нативные элементы ЯМ (.ym-dark-theme / .ym-light-theme, :root), поэтому не изолируем их
+    cssScope: 'global',
     supportedVersions: [],
 }
 
