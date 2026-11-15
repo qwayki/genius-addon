@@ -6,18 +6,41 @@ import { renderArtistBio, renderTrackAbout, removeBlock, renderLoading, setEmpty
 import { handleLyrics, removeLyricsBlock, restoreYamLyrics, type LyricsSource } from './genius/lyrics'
 import { log } from './logger'
 
-// Запускает check при каждой мутации DOM (и один раз сразу — вдруг нужная страница уже открыта)
-function watchDom(api: AddonApi, check: () => void): void {
-    const observer = new MutationObserver(check)
+type Watch = (check: () => void) => void
+
+// Один общий наблюдатель на все страницы. ЯМ меняет DOM постоянно (прогресс-бар и т.п.),
+// поэтому мутации склеиваются: проверки идут один раз за кадр, а не на каждую мутацию.
+// watch(check) ещё и запускает check сразу — вдруг нужная страница уже открыта.
+function createWatcher(api: AddonApi): Watch {
+    const checks: Array<() => void> = []
+    let frame = 0
+
+    const run = () => {
+        frame = 0
+        for (const check of checks) {
+            try { check() } catch (err) { console.error('Genius Info:', err) }
+        }
+    }
+
+    const observer = new MutationObserver(() => {
+        if (!frame) frame = requestAnimationFrame(run)
+    })
     observer.observe(document.body, { childList: true, subtree: true })
-    api.onCleanup(() => observer.disconnect())
-    check()
+    api.onCleanup(() => {
+        observer.disconnect()
+        cancelAnimationFrame(frame)
+    })
+
+    return check => {
+        checks.push(check)
+        check()
+    }
 }
 
 // ─── Биография артиста ───────────────────────────────────────────────────
 
-function mountArtistObserver(api: AddonApi): void {
-    watchDom(api, () => {
+function mountArtistObserver(watch: Watch): void {
+    watch(() => {
         const modal = document.querySelector('[data-test-id="ARTIST_ABOUT_MODAL"]') as HTMLElement | null
         if (!modal) return
 
@@ -55,8 +78,8 @@ function mountArtistObserver(api: AddonApi): void {
 
 // ─── Трек (описание + текст) ─────────────────────────────────────────────
 
-function mountTrackObserver(api: AddonApi): void {
-    watchDom(api, () => {
+function mountTrackObserver(watch: Watch): void {
+    watch(() => {
         const trackPage = document.querySelector('[data-test-id="TRACK_PAGE"]') as HTMLElement | null
         if (!trackPage) return
 
@@ -122,8 +145,8 @@ function mountTrackObserver(api: AddonApi): void {
 
 // ─── Альбом ──────────────────────────────────────────────────────────────
 
-function mountAlbumObserver(api: AddonApi): void {
-    watchDom(api, () => {
+function mountAlbumObserver(watch: Watch): void {
+    watch(() => {
         const albumPage = document.querySelector('[data-test-id="ALBUM_PAGE"]') as HTMLElement | null
         if (!albumPage) return
         const entityHeader = albumPage.querySelector('[data-test-id="ENTITY_HEADER"]') as HTMLElement | null
@@ -168,9 +191,10 @@ function mountAlbumObserver(api: AddonApi): void {
 // ─── Точка входа и уборка ────────────────────────────────────────────────
 
 export function mount(api: AddonApi): void {
-    mountArtistObserver(api)
-    mountTrackObserver(api)
-    mountAlbumObserver(api)
+    const watch = createWatcher(api)
+    mountArtistObserver(watch)
+    mountTrackObserver(watch)
+    mountAlbumObserver(watch)
     log('Mounted')
 }
 
