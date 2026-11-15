@@ -358,6 +358,24 @@ export interface GeniusSong {
     album?: GeniusAlbum
 }
 
+// Сохраняем только поля, которые нужны для отображения.
+function slimArtist(a: GeniusArtist): GeniusArtist {
+    return {
+        id: a.id, name: a.name, image_url: a.image_url, url: a.url,
+        description: a.description ? { html: a.description.html } : null,
+    }
+}
+
+function slimAlbum(a: GeniusAlbum): GeniusAlbum {
+    const html = a.description_annotation?.annotations?.[0]?.body?.html
+    return {
+        id: a.id, name: a.name, url: a.url,
+        cover_art_url: a.cover_art_url, release_date_for_display: a.release_date_for_display,
+        description: null,
+        description_annotation: html ? { annotations: [{ body: { html } }] } : undefined,
+    }
+}
+
 // ─── API ──────────────────────────────────────────────────────────────────
 
 export async function searchArtist(token: string, artistName: string): Promise<GeniusArtist | null> {
@@ -401,9 +419,10 @@ export async function searchArtist(token: string, artistName: string): Promise<G
         return null
     }
 
-    const hasDesc = !isGeniusDescriptionEmpty(artistRes.artist.description?.html)
-    cacheSet(key, { found: true, data: artistRes.artist, timestamp: Date.now(), ttl: hasDesc ? CACHE_TTL_FOUND : CACHE_TTL_EMPTY })
-    return artistRes.artist
+    const artist = slimArtist(artistRes.artist)
+    const hasDesc = !isGeniusDescriptionEmpty(artist.description?.html)
+    cacheSet(key, { found: true, data: artist, timestamp: Date.now(), ttl: hasDesc ? CACHE_TTL_FOUND : CACHE_TTL_EMPTY })
+    return artist
 }
 
 export async function searchAlbum(
@@ -473,10 +492,10 @@ export async function searchAlbum(
         return null
     }
 
-    const annotationHtml = albumRes.album.description_annotation?.annotations?.[0]?.body?.html
-    const hasDesc = !isGeniusDescriptionEmpty(annotationHtml)
-    cacheSet(key, { found: true, data: albumRes.album, timestamp: Date.now(), ttl: hasDesc ? CACHE_TTL_FOUND : CACHE_TTL_EMPTY })
-    return albumRes.album
+    const album = slimAlbum(albumRes.album)
+    const hasDesc = !isGeniusDescriptionEmpty(album.description_annotation?.annotations?.[0]?.body?.html)
+    cacheSet(key, { found: true, data: album, timestamp: Date.now(), ttl: hasDesc ? CACHE_TTL_FOUND : CACHE_TTL_EMPTY })
+    return album
 }
 
 // Фолбэк для searchAlbum: берём реальные треки со страницы альбома (они точно с него),
@@ -509,7 +528,7 @@ async function findAlbumViaTracks(
         if (!album || normalize(album.name) !== albumTitleNorm) continue
 
         const albumRes = await geniusFetch<{ album: GeniusAlbum }>(token, `/albums/${album.id}?text_format=html`)
-        if (albumRes?.album) return albumRes.album
+        if (albumRes?.album) return slimAlbum(albumRes.album)
     }
     return null
 }
