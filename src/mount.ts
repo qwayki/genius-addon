@@ -102,7 +102,6 @@ function mountTrackObserver(api: AddonApi): void {
             } else {
                 log('Fetching track-info:', trackTitle, '—', artistName)
                 removeBlock('genius-info-track')
-                removeBlock('genius-info-empty')
                 const block = renderLoading(anchor, 'genius-info-track', 'О треке')
                 const maxLen = settings.store.trackMaxLength
 

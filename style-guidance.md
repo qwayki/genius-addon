@@ -77,7 +77,6 @@ RGB-канал без alpha. Все цвета в аддоне заданы ка
 | `.genius-info-block__text` | Сам текст описания (поддерживает `<p>`, `<ul>/<ol>/<li>`, `<a>`, `<img>` из HTML Genius) | `font-size: 13.5px`, `line-height: 1.6`, `color: rgba(var(--g-base), 0.72)` |
 | `.genius-info-block__toggle` | Кнопка "Показать полностью / Свернуть" | `font-size: 12.5px`, `color: rgba(var(--g-base), 0.38)`, на hover `0.65` |
 | `.genius-info-block__found-note` | Мелкая подпись "Найдено: ..." если совпадение неточное | `font-size: 12px`, `color: rgba(var(--g-base), 0.28)`, курсив |
-| `.genius-info-block__link` | Автоссылки внутри текста (найденные регексом URL) | `color: rgba(var(--g-base), 0.55)`, на hover `0.85` |
 | `.genius-info-block__arrow` | Стрелочка `›` перед заголовком у сворачиваемых блоков | `opacity: 0.5`, крутится на 90° при раскрытии через JS (`transform: rotate(90deg)`) |
 
 Скелетоны загрузки (`.genius-skeleton div`, `.genius-skeleton-badge`) — общий
@@ -175,8 +174,6 @@ RGB-канал без alpha. Все цвета в аддоне заданы ка
 | `.genius-menu__wrapper` | Сам попап меню |
 | `.genius-menu__item` | Пункт меню (кнопка) |
 | `.genius-menu__item-icon` | Иконка слева от текста пункта |
-| `.genius-menu__divider` | Разделитель между группами пунктов |
-| `.genius-menu__toggle` | Тумблер справа у WIP-пунктов (сейчас всегда `disabled`) |
 | `.genius-info-block__menu-btn` | Сама кнопка `···`, открывающая меню | `color: rgba(var(--g-base), 0.3)`, на hover `0.65` |
 
 ---

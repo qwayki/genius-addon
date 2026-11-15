@@ -137,27 +137,19 @@ function truncateHtml(html: string, maxLen: number): string {
     return tmp.innerHTML
 }
 
-function buildBody(text: string, maxLen: number, collapsible: boolean, isHtml = false): HTMLElement {
+function buildBody(text: string, maxLen: number, collapsible: boolean): HTMLElement {
     const body = document.createElement('div')
     body.className = 'genius-info-block__body'
 
-    let plainTextLength = text.length
-    if (isHtml) {
-        const tmp = document.createElement('div')
-        tmp.innerHTML = text
-        plainTextLength = (tmp.innerText || tmp.textContent || '').length
-    }
+    const tmp = document.createElement('div')
+    tmp.innerHTML = text
+    const plainTextLength = (tmp.innerText || tmp.textContent || '').length
 
     const truncated = maxLen > 0 && plainTextLength > maxLen + 50
     const div = document.createElement('div')
     div.className = 'genius-info-block__text'
 
-    if (isHtml) {
-        const displayText = truncated ? truncateHtml(text, maxLen) : text
-        div.innerHTML = sanitizeGeniusHtml(displayText)
-    } else {
-        div.appendChild(linkify(truncated ? text.slice(0, maxLen).trimEnd() + '…' : text))
-    }
+    div.innerHTML = sanitizeGeniusHtml(truncated ? truncateHtml(text, maxLen) : text)
 
     body.appendChild(div)
 
@@ -176,20 +168,14 @@ function buildBody(text: string, maxLen: number, collapsible: boolean, isHtml = 
             expanded = !expanded
 
             if (expanded) {
-                div.innerHTML = isHtml ? sanitizeGeniusHtml(text) : ''
-                if (!isHtml) div.appendChild(linkify(text))
+                div.innerHTML = sanitizeGeniusHtml(text)
                 label.textContent = 'Свернуть'
                 const toH = body.scrollHeight
                 animateHeight(body, fromH, toH)
             } else {
                 const anim = animateHeight(body, fromH, collapsedH)
                 anim.onfinish = () => {
-                    if (isHtml) {
-                        div.innerHTML = sanitizeGeniusHtml(truncateHtml(text, maxLen))
-                    } else {
-                        div.innerHTML = ''
-                        div.appendChild(linkify(text.slice(0, maxLen).trimEnd() + '…'))
-                    }
+                    div.innerHTML = sanitizeGeniusHtml(truncateHtml(text, maxLen))
                     label.textContent = 'Показать полностью'
                 }
             }
@@ -215,10 +201,9 @@ interface TextBlockOptions {
     anchor: HTMLElement
     maxLen?: number
     collapsible?: boolean
-    isHtml?: boolean
 }
 
-function renderTextBlock({ id, title, text, url, anchor, maxLen = 0, collapsible = false, isHtml = false }: TextBlockOptions): void {
+function renderTextBlock({ id, title, text, url, anchor, maxLen = 0, collapsible = false }: TextBlockOptions): void {
     let block = document.getElementById(id)
     if (!block) {
         block = createInfoBlock(id, title)
@@ -227,7 +212,7 @@ function renderTextBlock({ id, title, text, url, anchor, maxLen = 0, collapsible
 
     setBadge(block, url)
 
-    const newBody = buildBody(text, maxLen, collapsible, isHtml)
+    const newBody = buildBody(text, maxLen, collapsible)
     const oldBody = block.querySelector('.genius-info-block__body') as HTMLElement | null
 
     if (collapsible) {
@@ -264,16 +249,16 @@ export function renderArtistBio(artist: GeniusArtist, maxLen: number, anchor: HT
     const raw = artist.description?.html
     const empty = isGeniusDescriptionEmpty(raw)
     const text = empty ? 'Описание ещё не добавлено' : (raw as string)
-    renderTextBlock({ id: 'genius-info-bio', title: 'Биография', text, url: artist.url, anchor, maxLen, isHtml: !empty })
+    renderTextBlock({ id: 'genius-info-bio', title: 'Биография', text, url: artist.url, anchor, maxLen })
 
     if (normalize(artist.name) !== normalize(originalArtist))
         appendFoundNote('genius-info-bio', artist.name)
 }
 
 export function renderTrackAbout(data: TrackInfo, anchor: HTMLElement, maxLen: number, originalTitle: string, originalArtist: string): void {
-    const empty = data.description === '?' || isGeniusDescriptionEmpty(data.description)
+    const empty = isGeniusDescriptionEmpty(data.description)
     const desc = empty ? 'Описание ещё не добавлено' : data.description
-    renderTextBlock({ id: 'genius-info-track', title: 'О треке', text: desc, url: data.url, anchor, maxLen, isHtml: !empty })
+    renderTextBlock({ id: 'genius-info-track', title: 'О треке', text: desc, url: data.url, anchor, maxLen })
 
     const titleMatch = normalize(data.foundTitle) === normalize(originalTitle)
     const artistMatch = originalArtist
@@ -288,7 +273,7 @@ export function renderAlbumDesc(album: GeniusAlbum, anchor: HTMLElement, origina
     const raw = album.description_annotation?.annotations?.[0]?.body?.html
     const empty = isGeniusDescriptionEmpty(raw)
     const text = empty ? 'Описание ещё не добавлено' : (raw as string)
-    renderTextBlock({ id: 'genius-info-album', title: 'Об альбоме', text, url: album.url, anchor, collapsible: true, isHtml: !empty })
+    renderTextBlock({ id: 'genius-info-album', title: 'Об альбоме', text, url: album.url, anchor, collapsible: true })
     initCollapsible('genius-info-album')
 
     if (normalize(album.name) !== normalize(originalAlbum))
@@ -525,28 +510,4 @@ export function attachLyricsContextMenu(block: HTMLElement, url: string, html: s
         document.addEventListener('click', onOutsideClick, true)
         window.addEventListener('scroll', closeMenu, { capture: true, passive: true })
     })
-}
-
-function linkify(text: string): DocumentFragment {
-    const fragment = document.createDocumentFragment()
-    const regex = /https?:\/\/[^\s)]+/g
-    let last = 0
-    let match
-    while ((match = regex.exec(text)) !== null) {
-        if (match.index > last) {
-            fragment.appendChild(document.createTextNode(text.slice(last, match.index)))
-        }
-        const a = document.createElement('a')
-        a.href = match[0]
-        a.textContent = match[0]
-        a.target = '_blank'
-        a.rel = 'noopener noreferrer'
-        a.className = 'genius-info-block__link'
-        fragment.appendChild(a)
-        last = match.index + match[0].length
-    }
-    if (last < text.length) {
-        fragment.appendChild(document.createTextNode(text.slice(last)))
-    }
-    return fragment
 }

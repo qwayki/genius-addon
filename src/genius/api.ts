@@ -51,10 +51,6 @@ function writeStore(store: CacheStore): void {
     } catch { /* переполнен */ }
 }
 
-export function clearCache(): void {
-    localStorage.removeItem(CACHE_KEY)
-}
-
 async function geniusFetch<T>(token: string, path: string): Promise<T | null> {
     try {
         const sep = path.includes('?') ? '&' : '?'
@@ -331,12 +327,6 @@ export interface GeniusAlbum {
             }
         }>
     }
-}
-
-export interface GeniusAnnotation {
-    id: number
-    body: { plain: string }
-    fragment: string
 }
 
 export interface TrackInfo {

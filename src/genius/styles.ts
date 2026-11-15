@@ -282,15 +282,6 @@ export function injectStyles(): void {
     color: rgba(var(--g-base), 0.28);
     font-style: italic;
 }
-
-.genius-info-block__link {
-    color: rgba(var(--g-base), 0.55);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-}
-.genius-info-block__link:hover {
-    color: rgba(var(--g-base), 0.85);
-}
 }
 `
     document.head.appendChild(style)
@@ -348,8 +339,7 @@ export function injectContextMenuStyles(): void {
     width: 100%;
 }
 
-.genius-menu__item:hover,
-.genius-menu__item.is-active {
+.genius-menu__item:hover {
     background-color: var(--ym-surface-color-primary-enabled-list, hsla(0,0%,100%,0.08));
     color: var(--ym-controls-color-primary-text-enabled_variant, #e6e6e6);
 }
@@ -360,18 +350,6 @@ export function injectContextMenuStyles(): void {
     margin-inline-end: var(--ym-spacer-size-s, 0.625rem);
     flex-shrink: 0;
     fill: currentColor;
-}
-
-.genius-menu__divider {
-    background-color: var(--ym-surface-color-primary-enabled-list, hsla(0,0%,100%,0.08));
-    height: 0.0625rem;
-    margin: var(--ym-spacer-size-xxs, 0.375rem) var(--ym-spacer-size-s, 0.625rem);
-    border: none;
-}
-
-.genius-menu__toggle {
-    margin-left: auto;
-    flex-shrink: 0;
 }
 
 .genius-info-block__menu-btn {
